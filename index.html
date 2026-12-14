@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Planning 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f6f4;--card:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#1c1c1a;--soft:#e4e4df;--acc:#2f6fed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161617;--card:#212123;--ink:#f1f1ee;--mute:#9a9a94;--line:#8a8a85;--soft:#333336;--acc:#6b9bff}}
+:root[data-theme="dark"]{--bg:#161617;--card:#212123;--ink:#f1f1ee;--mute:#9a9a94;--line:#8a8a85;--soft:#333336;--acc:#6b9bff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--ff,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+.wrap{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 270px;gap:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:22px;margin:0 auto 0 0}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table.cal{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed;background:var(--card)}
+.cal th,.cal td{border:1px solid var(--line);vertical-align:top;text-align:left;padding:4px 6px}
+.cal caption,.cal .ttl{font-weight:700;text-align:left;padding:8px 6px;border:1px solid var(--line);border-bottom:0;background:var(--card)}
+.cal th{font-weight:700;padding:8px 6px}
+.cal td{height:var(--ch,112px);cursor:pointer;position:relative;overflow:hidden}
+.cal td:hover{background:var(--soft)}
+.cal td.off{background:var(--bg);cursor:default;opacity:.55}
+.dn{font-size:12px;color:var(--mute);display:flex;justify-content:space-between}
+td.today .dn b{background:var(--acc);color:#fff;border-radius:10px;padding:0 6px}
+td.hol .dn span{color:#c0392b}
+.ev{display:block;font-size:12px;border-radius:4px;padding:1px 5px;margin-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.more{font-size:11px;color:var(--mute);margin-top:2px}
+aside{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--soft);border-radius:12px;padding:12px}
+.box h3{margin:0 0 8px;font-size:14px}
+.cat{display:flex;gap:6px;align-items:center;margin:4px 0}
+.cat input[type=color]{width:28px;height:28px;padding:0;border:0;background:none}
+.cat input[type=text]{flex:1;min-width:0;padding:3px 6px}
+.up{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mini{background:var(--card);border:1px solid var(--soft);border-radius:10px;padding:8px;cursor:pointer}
+.mini b{display:block;margin-bottom:4px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;text-align:center;gap:1px}
+.mg i{font-style:normal;color:var(--mute)}
+.mg span{position:relative;padding:2px 0;border-radius:4px}
+.mg span.h{color:#c0392b}
+.mg span.e{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.show{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.modal label{display:block;font-size:12px;color:var(--mute);margin-top:10px}
+.modal input,.modal select,.modal textarea{width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--ink)}
+.bdr{align-items:center;padding:7px 4px;border-bottom:1px solid var(--soft)}.cd{color:var(--mute);font-size:12px;white-space:nowrap}
+.modal label.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--ink)}.modal .chk input{width:auto}
+.modal h4{margin:16px 0 0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.wkn{text-align:center;color:var(--mute);font-size:12px;cursor:default}
+@media print{header,aside,.seg{display:none}.wrap{display:block}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="ttl">Planning 2027</h1>
+<div class="seg"><button id="vM" class="on">Maand</button><button id="vY">Jaar</button><button id="vB">🎂 Verjaardagen</button></div>
+<button id="prev" aria-label="Vorige maand">←</button><button id="today">Vandaag</button><button id="next" aria-label="Volgende maand">→</button>
+<input id="q" type="search" placeholder="Zoeken…" style="width:150px">
+<button id="setb">⚙ Aanpassen</button><button class="pri" id="add">+ Afspraak</button>
+</header>
+<main id="main" class="scroll"></main>
+<aside>
+<div class="box"><h3>Categorieën (kleur &amp; filter)</h3><div id="cats"></div><button id="newcat" style="margin-top:6px">+ Categorie</button></div>
+<div class="box"><h3>Eerstvolgende</h3><div id="up"></div></div>
+<div class="box"><h3>Synchronisatie</h3><div id="sync" style="font-size:13px;color:var(--mute);margin-bottom:8px">Niet ingelogd</div><button id="acct">Inloggen</button></div>
+<div class="box"><h3>Back-up</h3><button id="bk">Exporteren / importeren</button></div>
+</aside>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+const MN=["Januari","Februari","Maart","April","Mei","Juni","Juli","Augustus","September","Oktober","November","December"];
+const DN=["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"];
+const COL=["#2f6fed","#e5484d","#2e9e5b","#f08c00","#8e4ec6","#0f9fb3","#d6409f","#6b7280"];
+const HOL={"2027-01-01":"Nieuwjaarsdag","2027-03-26":"Goede Vrijdag","2027-03-28":"Eerste Paasdag","2027-03-29":"Tweede Paasdag","2027-04-27":"Koningsdag","2027-05-05":"Bevrijdingsdag","2027-05-06":"Hemelvaartsdag","2027-05-16":"Eerste Pinksterdag","2027-05-17":"Tweede Pinksterdag","2027-12-25":"Eerste Kerstdag","2027-12-26":"Tweede Kerstdag"};
+const p2=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>y+"-"+p2(m+1)+"-"+p2(d);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+let S={cats:[{id:"werk",name:"Werk",color:"#2f6fed"},{id:"school",name:"School",color:"#8e4ec6"},{id:"afspraak",name:"Afspraak",color:"#e5484d"},{id:"prive",name:"Privé",color:"#2e9e5b"},{id:"anders",name:"Anders",color:"#f08c00"}],events:[],hidden:{},bdays:[],set:{},rev:0,dirty:false};
+try{const r=localStorage.getItem("planning2027");if(r){const o=JSON.parse(r);if(o&&o.cats&&o.events)S=Object.assign(S,o)}}catch(e){}
+const SB_URL="https://ghhmcrotdjubombubxro.supabase.co";
+const SB_KEY="sb_publishable_EQ6MvNNNnAPUPyV6ahEzEg_sW20AMr3"; // publishable key: safe in the page; never put a secret key here
+let sb=null,user=null,pushT=null,busy=false;
+const persist=()=>{try{localStorage.setItem("planning2027",JSON.stringify(S))}catch(e){}};
+const save=()=>{S.dirty=true;persist();queuePush()};
+const now=new Date(),todayISO=iso(now.getFullYear(),now.getMonth(),now.getDate());
+let view="M",mon=now.getFullYear()===2027?now.getMonth():0,term="";
+const cat=id=>S.cats.find(c=>c.id===id)||S.cats[0]||{color:"#6b7280",name:"-"};
+const DEF={title:"Planning 2027",theme:"auto",acc:"#2f6fed",bg:"",font:"sys",cell:"112",line:"dark",wk:false,hol:true,bd:true};
+const cfg=()=>Object.assign({},DEF,S.set||{});
+const FF={sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',serif:'Georgia,"Times New Roman",serif',round:'ui-rounded,"Trebuchet MS",sans-serif',mono:'ui-monospace,Menlo,Consolas,monospace'};
+const BGS={warm:["#faf3e8","#211c15"],koel:["#eaf2fb","#121a24"],roze:["#fbeef3","#24161c"],bos:["#eaf4ec","#142018"]};
+function apply(){
+  const c=cfg(),r=document.documentElement,st=r.style;
+  const dark=c.theme==="dark"||(c.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  if(c.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",c.theme);
+  if(c.acc!==DEF.acc)st.setProperty("--acc",c.acc);else st.removeProperty("--acc");
+  if(BGS[c.bg])st.setProperty("--bg",BGS[c.bg][dark?1:0]);else st.removeProperty("--bg");
+  st.setProperty("--ff",FF[c.font]||FF.sys);st.setProperty("--ch",c.cell+"px");
+  if(c.line==="soft")st.setProperty("--line","var(--mute)");else st.removeProperty("--line");
+  $("ttl").textContent=c.title||DEF.title;document.title=c.title||DEF.title;
+}
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply)}catch(e){}
+function wkNum(d){const t=new Date(Date.UTC(2027,mon,d+3));const y=t.getUTCFullYear();return Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)}
+function bdOn(k){if(!cfg().bd)return[];const m=+k.slice(5,7)-1,d=+k.slice(8);return S.bdays.filter(b=>(b.m===m&&b.d===d)||(b.m===1&&b.d===29&&m===1&&d===28))}
+function bdNext(b,ref){let n=dayNum(iso(2027,b.m,Math.min(b.d,new Date(2027,b.m+1,0).getDate())))-dayNum(ref),w=0;if(n<0){n+=365;w=1}return{n,w}}
+function renderBdays(){
+  const ref=todayISO.startsWith("2027")?todayISO:"2027-01-01";
+  const L=S.bdays.filter(b=>!term||b.name.toLowerCase().includes(term)).map(b=>Object.assign({b},bdNext(b,ref))).sort((x,y)=>x.n-y.n);
+  let h='<div class="box"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0;flex:1">Verjaardagen ('+S.bdays.length+')</h3><button class="pri" data-bnew>+ Verjaardag</button></div>';
+  if(!L.length)h+='<div style="color:var(--mute)">'+(S.bdays.length?"Niets gevonden.":"Nog geen verjaardagen. Voeg er een toe!")+"</div>";
+  L.forEach(({b,n,w})=>{const age=b.y?2027+w-b.y:null;
+    h+='<div class="up bdr" data-b="'+b.id+'"><span class="dot" style="background:'+b.color+'"></span><span style="flex:1"><b>'+esc(b.name)+"</b> · "+b.d+" "+MN[b.m].toLowerCase()+(age!=null?" · wordt "+age:"")+'</span><span class="cd">'+(n===0?"Vandaag! 🎉":n===1?"Morgen":"Over "+n+" dagen"+(w?" (2028)":""))+"</span></div>"});
+  $("main").innerHTML=h+"</div>";
+}
+function bform(b){
+  const ed=!!b.id;let sel=b.color||COL[2];
+  openModal(`<h3 style="margin:0">${ed?"Verjaardag bewerken":"Nieuwe verjaardag"}</h3><label>Naam</label><input id="bN" value="${esc(b.name||"")}"><div class="row"><div><label>Dag</label><input id="bD" type="number" min="1" max="31" value="${b.d||""}"></div><div><label>Maand</label><select id="bM">${MN.map((m,i)=>`<option value="${i}"${b.m===i?" selected":""}>${m}</option>`).join("")}</select></div><div><label>Geboortejaar</label><input id="bY" type="number" min="1900" max="2027" placeholder="optioneel" value="${b.y||""}"></div></div><label>Kleur</label><div class="swatches" id="bC">${COL.map(c=>`<button class="sw${c===sel?" on":""}" data-k="${c}" style="background:${c}"></button>`).join("")}</div><div class="btns">${ed?'<button id="bX" style="margin-right:auto">Verwijderen</button>':""}<button id="bK">Annuleren</button><button class="pri" id="bOK">Opslaan</button></div>`);
+  $("bC").onclick=ev=>{const x=ev.target.closest(".sw");if(!x)return;sel=x.dataset.k;[...$("bC").children].forEach(y=>y.classList.toggle("on",y===x))};
+  $("bK").onclick=closeModal;
+  if(ed)$("bX").onclick=()=>{S.bdays=S.bdays.filter(x=>x.id!==b.id);save();closeModal();render()};
+  $("bOK").onclick=()=>{
+    const n=$("bN").value.trim(),d=+$("bD").value,m=+$("bM").value,max=m===1?29:new Date(2027,m+1,0).getDate();
+    if(!n||!(d>=1&&d<=max)){$("bN").style.borderColor=n?"":"#e5484d";$("bD").style.borderColor=(d>=1&&d<=max)?"":"#e5484d";return}
+    const o={id:b.id||"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:n,d,m,y:+$("bY").value||0,color:sel};
+    if(ed)S.bdays=S.bdays.map(x=>x.id===b.id?o:x);else S.bdays.push(o);
+    save();closeModal();render();
+  };
+  setTimeout(()=>$("bN").focus(),0);
+}
+function sform(){
+  const c=cfg(),op=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
+  openModal(`<h3 style="margin:0">Pagina aanpassen</h3>
+<label>Titel van de pagina</label><input id="sT" value="${esc(c.title)}">
+<h4>Uiterlijk</h4>
+<div class="row"><div><label>Thema</label><select id="sTh">${op([["auto","Automatisch"],["light","Licht"],["dark","Donker"]],c.theme)}</select></div><div><label>Achtergrond</label><select id="sB">${op([["","Standaard"],["warm","Warm"],["koel","Koel blauw"],["roze","Roze"],["bos","Bosgroen"]],c.bg)}</select></div></div>
+<label>Accentkleur</label><div class="swatches" id="sSw">${COL.map(k=>`<button class="sw${k===c.acc?" on":""}" data-k="${k}" style="background:${k}"></button>`).join("")}<input id="sA" type="color" value="${c.acc}" style="width:36px;height:28px;padding:0"></div>
+<div class="row"><div><label>Lettertype</label><select id="sF">${op([["sys","Standaard"],["serif","Klassiek"],["round","Rond"],["mono","Typemachine"]],c.font)}</select></div><div><label>Rasterlijnen</label><select id="sL">${op([["dark","Duidelijk"],["soft","Zacht"]],c.line)}</select></div></div>
+<label>Hoogte van de dagen</label><select id="sH">${op([["84","Compact"],["112","Normaal"],["150","Ruim"]],c.cell)}</select>
+<h4>Tonen in de kalender</h4>
+<label class="chk"><input type="checkbox" id="sW"${c.wk?" checked":""}>Weeknummers</label>
+<label class="chk"><input type="checkbox" id="sHo"${c.hol?" checked":""}>Feestdagen</label>
+<label class="chk"><input type="checkbox" id="sBd"${c.bd?" checked":""}>Verjaardagen</label>
+<div class="btns"><button id="sR" style="margin-right:auto">Standaard herstellen</button><button class="pri" id="sK">Klaar</button></div>`);
+  const up=()=>{S.set={title:$("sT").value,theme:$("sTh").value,acc:$("sA").value,bg:$("sB").value,font:$("sF").value,cell:$("sH").value,line:$("sL").value,wk:$("sW").checked,hol:$("sHo").checked,bd:$("sBd").checked};save();apply();render()};
+  $("modal").oninput=up;
+  $("sSw").onclick=ev=>{const x=ev.target.closest(".sw");if(!x)return;$("sA").value=x.dataset.k;[...$("sSw").querySelectorAll(".sw")].forEach(y=>y.classList.toggle("on",y===x));up()};
+  $("sR").onclick=()=>{S.set={};save();apply();render();sform()};
+  $("sK").onclick=closeModal;
+}
+$("setb").onclick=sform;
+try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const payload=()=>({cats:S.cats,events:S.events,bdays:S.bdays,set:S.set});
+function setSync(t){const el=$("sync");if(el)el.textContent=t}
+function queuePush(){if(!sb||!user)return;clearTimeout(pushT);setSync("Wijzigingen worden opgeslagen…");pushT=setTimeout(push,900)}
+async function pull(){const {data,error}=await sb.from("planner").select("data,rev").eq("user_id",user.id).maybeSingle();if(error)throw error;return data}
+function loadRemote(r){const d=r.data||{};S.cats=d.cats||S.cats;S.events=d.events||[];S.bdays=d.bdays||[];S.set=d.set||{};S.rev=r.rev;S.dirty=false;persist();apply();renderCats();render();setSync("Gesynchroniseerd ✓")}
+async function push(){
+  if(!sb||!user||busy)return;busy=true;clearTimeout(pushT);setSync("Opslaan…");
+  try{
+    if(S.rev===0){
+      const {error}=await sb.from("planner").insert({user_id:user.id,data:payload(),rev:1});
+      if(error){busy=false;if(error.code==="23505")return conflict();throw error}
+      S.rev=1;
+    }else{
+      const {data,error}=await sb.from("planner").update({data:payload(),rev:S.rev+1,updated_at:new Date().toISOString()}).eq("user_id",user.id).eq("rev",S.rev).select("rev");
+      if(error)throw error;
+      if(!data.length){busy=false;return conflict()}
+      S.rev=data[0].rev;
+    }
+    S.dirty=false;persist();setSync("Gesynchroniseerd ✓");
+  }catch(e){setSync("Offline: wordt later opgeslagen")}
+  busy=false;
+}
+async function conflict(){
+  let r;try{r=await pull()}catch(e){return setSync("Offline: wordt later opgeslagen")}
+  if(!r){S.rev=0;return push()}
+  openModal('<h3 style="margin:0">Twee versies</h3><p>In de cloud staat een andere versie dan op dit apparaat. Welke wil je houden?</p><div class="btns"><button id="cM">Mijn versie bewaren</button><button class="pri" id="cC">Cloud-versie laden</button></div>');
+  $("cM").onclick=()=>{S.rev=r.rev;closeModal();push()};
+  $("cC").onclick=()=>{loadRemote(r);closeModal()};
+}
+async function sync(){
+  if(!sb||!user||busy)return;
+  try{
+    const r=await pull();
+    if(!r){await push();return}
+    if(r.rev===S.rev){if(S.dirty)await push();else setSync("Gesynchroniseerd ✓");return}
+    if(!S.dirty){loadRemote(r);return}
+    conflict();
+  }catch(e){setSync("Offline: wordt later opgeslagen")}
+}
+function loginForm(){
+  if(!sb)return;
+  if(user){
+    openModal('<h3 style="margin:0">Account</h3><p>Ingelogd als '+esc(user.email)+'</p><div class="btns"><button id="lK">Sluiten</button><button class="pri" id="lO">Uitloggen</button></div>');
+    $("lK").onclick=closeModal;$("lO").onclick=async()=>{await sb.auth.signOut();closeModal()};return;
+  }
+  openModal('<h3 style="margin:0">Inloggen</h3><label>E-mail</label><input id="lE" type="email" autocomplete="username"><label>Wachtwoord</label><input id="lP" type="password" autocomplete="current-password"><div id="lM" style="color:#e5484d;font-size:13px;margin-top:8px"></div><div class="btns"><button id="lK">Annuleren</button><button class="pri" id="lG">Inloggen</button></div>');
+  $("lK").onclick=closeModal;
+  $("lG").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("lE").value.trim(),password:$("lP").value});if(error)$("lM").textContent="Inloggen mislukt: "+error.message;else closeModal()};
+  setTimeout(()=>$("lE").focus(),0);
+}
+$("acct").onclick=loginForm;
+if(sb){
+  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?ses.user:null;$("acct").textContent=user?"Account":"Inloggen";if(user)setTimeout(sync,0);else setSync("Niet ingelogd: alleen op dit apparaat opgeslagen")});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+  setInterval(()=>{if(!document.hidden)sync()},60000);
+}else setSync("Cloud niet beschikbaar: alleen op dit apparaat opgeslagen");
+function occ(d){
+  const n=dayNum(d),dom=d.slice(8);
+  return S.events.filter(e=>{
+    if(S.hidden[e.cat])return false;
+    if(term&&!(e.title+" "+(e.note||"")).toLowerCase().includes(term))return false;
+    if(e.date===d)return true;
+    if(d<e.date||!e.rep)return false;
+    if(e.rep==="weekly")return (n-dayNum(e.date))%7===0;
+    if(e.rep==="monthly")return e.date.slice(8)===dom;
+    return false;
+  }).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+}
+function evLabel(e){return (e.start?e.start+" ":"")+e.title}
+function renderMonth(){
+  const first=new Date(2027,mon,1),off=(first.getDay()+6)%7,dim=new Date(2027,mon+1,0).getDate(),rows=Math.ceil((off+dim)/7);
+  let h='<table class="cal"><tr><td colspan="'+(cfg().wk?8:7)+'" class="ttl" style="height:auto;cursor:default">2027 - '+MN[mon]+'</td></tr><tr>'+(cfg().wk?'<th style="width:44px">Wk</th>':"")+DN.map(d=>"<th>"+d+"</th>").join("")+"</tr>";
+  for(let r=0;r<rows;r++){h+="<tr>"+(cfg().wk?'<td class="off wkn" style="height:auto">'+wkNum(r*7-off+1)+"</td>":"");for(let c=0;c<7;c++){
+    const d=r*7+c-off+1;
+    if(d<1||d>dim){h+='<td class="off"></td>';continue}
+    const k=iso(2027,mon,d),ev=occ(k),hol=cfg().hol?HOL[k]:"";
+    h+='<td data-d="'+k+'" class="'+(k===todayISO?"today ":"")+(hol||c===6?"hol":"")+'"><div class="dn"><span>'+(hol?esc(hol):"")+'</span><b>'+d+"</b></div>";
+    bdOn(k).forEach(b=>{h+='<span class="ev" data-b="'+b.id+'" style="background:'+b.color+'">🎂 '+esc(b.name)+"</span>"});ev.slice(0,4).forEach(e=>{h+='<span class="ev" data-e="'+e.id+'" style="background:'+cat(e.cat).color+'" title="'+esc(evLabel(e))+'">'+esc(evLabel(e))+"</span>"});
+    if(ev.length>4)h+='<div class="more">+'+(ev.length-4)+" meer</div>";
+    h+="</td>";
+  }h+="</tr>"}
+  $("main").innerHTML=h+"</table>";
+}
+function renderYear(){
+  let h='<div class="year">';
+  for(let m=0;m<12;m++){
+    const off=(new Date(2027,m,1).getDay()+6)%7,dim=new Date(2027,m+1,0).getDate();
+    h+='<div class="mini" data-m="'+m+'"><b>'+MN[m]+'</b><div class="mg">'+"MDWDVZZ".split("").map(x=>"<i>"+x+"</i>").join("");
+    for(let i=0;i<off;i++)h+="<span></span>";
+    for(let d=1;d<=dim;d++){const k=iso(2027,m,d);h+='<span class="'+(cfg().hol&&HOL[k]?"h ":"")+(occ(k).length||bdOn(k).length?"e":"")+'">'+d+"</span>"}
+    h+="</div></div>";
+  }
+  $("main").innerHTML=h+"</div>";
+}
+function renderCats(){
+  $("cats").innerHTML=S.cats.map(c=>'<div class="cat"><input type="checkbox" data-f="'+c.id+'" '+(S.hidden[c.id]?"":"checked")+' title="Tonen"><input type="color" data-c="'+c.id+'" value="'+c.color+'"><input type="text" data-n="'+c.id+'" value="'+esc(c.name)+'"><button data-x="'+c.id+'" title="Verwijderen" style="padding:2px 7px">×</button></div>').join("");
+}
+function renderUp(){
+  const start=todayISO<"2027-01-01"?"2027-01-01":todayISO,out=[];
+  let n=dayNum(start);
+  for(let i=0;i<366&&out.length<8;i++){
+    const dt=new Date((n+i)*864e5),k=iso(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate());
+    if(k>"2027-12-31")break;
+    occ(k).forEach(e=>out.push([k,e]));
+  }
+  $("up").innerHTML=out.length?out.slice(0,8).map(([k,e])=>'<div class="up" data-d="'+k+'" data-e="'+e.id+'"><span class="dot" style="background:'+cat(e.cat).color+'"></span><span><b>'+k.slice(8)+"-"+k.slice(5,7)+"</b> "+esc(evLabel(e))+"</span></div>").join(""):'<span style="color:var(--mute)">Nog niets gepland.</span>';
+}
+function render(){
+  $("vM").classList.toggle("on",view==="M");$("vY").classList.toggle("on",view==="Y");$("vB").classList.toggle("on",view==="B");
+  $("prev").style.visibility=$("next").style.visibility=view==="M"?"visible":"hidden";
+  view==="M"?renderMonth():view==="Y"?renderYear():renderBdays();renderUp();
+}
+function openModal(h){$("modal").oninput=null;$("modal").innerHTML=h;$("ov").classList.add("show")}
+function closeModal(){$("ov").classList.remove("show")}
+function form(e){
+  const ed=!!e.id;
+  openModal('<h3 style="margin:0">'+(ed?"Afspraak bewerken":"Nieuwe afspraak")+'</h3>'+
+  '<label>Titel</label><input id="fT" value="'+esc(e.title||"")+'" placeholder="Bijv. Tandarts, Tentamen, Dienst">'+
+  '<div class="row"><div><label>Datum</label><input id="fD" type="date" min="2027-01-01" max="2027-12-31" value="'+e.date+'"></div><div><label>Herhaling</label><select id="fR"><option value="">Geen</option><option value="weekly"'+(e.rep==="weekly"?" selected":"")+'>Wekelijks</option><option value="monthly"'+(e.rep==="monthly"?" selected":"")+'>Maandelijks</option></select></div></div>'+
+  '<div class="row"><div><label>Van</label><input id="fS" type="time" value="'+(e.start||"")+'"></div><div><label>Tot</label><input id="fE" type="time" value="'+(e.end||"")+'"></div></div>'+
+  '<label>Categorie (kleur)</label><div class="swatches" id="fC">'+S.cats.map(c=>'<button class="sw'+(c.id===e.cat?" on":"")+'" data-k="'+c.id+'" style="background:'+c.color+'" title="'+esc(c.name)+'"></button>').join("")+"</div>"+
+  '<label>Notitie</label><textarea id="fN" rows="3">'+esc(e.note||"")+"</textarea>"+
+  '<div class="btns">'+(ed?'<button id="fX" style="margin-right:auto">Verwijderen</button>':"")+'<button id="fK">Annuleren</button><button class="pri" id="fOK">Opslaan</button></div>');
+  let sel=e.cat||(S.cats[0]&&S.cats[0].id);
+  $("fC").onclick=ev=>{const b=ev.target.closest(".sw");if(!b)return;sel=b.dataset.k;[...$("fC").children].forEach(x=>x.classList.toggle("on",x===b))};
+  $("fK").onclick=closeModal;
+  if(ed)$("fX").onclick=()=>{S.events=S.events.filter(x=>x.id!==e.id);save();closeModal();render()};
+  $("fOK").onclick=()=>{
+    const t=$("fT").value.trim(),d=$("fD").value;
+    if(!t||!d){$("fT").style.borderColor="#e5484d";return}
+    const o={id:e.id||"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:t,date:d,start:$("fS").value,end:$("fE").value,cat:sel,note:$("fN").value,rep:$("fR").value};
+    if(ed)S.events=S.events.map(x=>x.id===e.id?o:x);else S.events.push(o);
+    if(d.startsWith("2027-"))mon=+d.slice(5,7)-1;
+    save();closeModal();render();
+  };
+  setTimeout(()=>$("fT").focus(),0);
+}
+$("main").onclick=ev=>{if(ev.target.closest("[data-bnew]")){bform({});return}const bb=ev.target.closest("[data-b]");if(bb){const x=S.bdays.find(z=>z.id===bb.dataset.b);if(x)bform(x);return}
+  const e=ev.target.closest("[data-e]");
+  if(e){const x=S.events.find(z=>z.id===e.dataset.e);if(x)form(x);return}
+  const m=ev.target.closest("[data-m]");
+  if(m){mon=+m.dataset.m;view="M";render();return}
+  const d=ev.target.closest("td[data-d]");
+  if(d)form({date:d.dataset.d});
+};
+$("up").onclick=ev=>{const e=ev.target.closest("[data-e]");if(!e)return;const x=S.events.find(z=>z.id===e.dataset.e);if(x)form(x)};
+$("cats").onchange=ev=>{
+  const t=ev.target;
+  if(t.dataset.f){S.hidden[t.dataset.f]=!t.checked}
+  else if(t.dataset.c){S.cats.find(c=>c.id===t.dataset.c).color=t.value}
+  else if(t.dataset.n){S.cats.find(c=>c.id===t.dataset.n).name=t.value||"Naamloos"}
+  save();render();
+};
+$("cats").onclick=ev=>{
+  const x=ev.target.dataset.x;if(!x)return;
+  if(S.cats.length<2)return;
+  const fb=S.cats.find(c=>c.id!==x).id;
+  S.events.forEach(e=>{if(e.cat===x)e.cat=fb});
+  S.cats=S.cats.filter(c=>c.id!==x);save();renderCats();render();
+};
+$("newcat").onclick=()=>{S.cats.push({id:"c"+Date.now().toString(36),name:"Nieuw",color:COL[S.cats.length%COL.length]});save();renderCats()};
+$("add").onclick=()=>form({date:(view==="M"?iso(2027,mon,1):"2027-01-01")>todayISO&&todayISO<"2027-01-01"?"2027-01-01":(todayISO.startsWith("2027")?todayISO:iso(2027,mon,1))});
+$("prev").onclick=()=>{mon=Math.max(0,mon-1);render()};
+$("next").onclick=()=>{mon=Math.min(11,mon+1);render()};
+$("today").onclick=()=>{mon=now.getFullYear()===2027?now.getMonth():0;view="M";render()};
+$("vM").onclick=()=>{view="M";render()};$("vY").onclick=()=>{view="Y";render()};$("vB").onclick=()=>{view="B";render()};
+$("q").oninput=e=>{term=e.target.value.trim().toLowerCase();render()};
+$("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
+document.onkeydown=e=>{if(e.key==="Escape")closeModal()};
+$("bk").onclick=()=>{
+  openModal('<h3 style="margin:0">Back-up</h3><label>Kopieer deze tekst om je planning te bewaren. Plak eerder bewaarde tekst hier om te herstellen.</label><textarea id="bt" rows="9"></textarea><div class="btns"><button id="bc">Sluiten</button><button class="pri" id="bl">Laden</button></div><div id="bm" style="font-size:12px;color:var(--mute);margin-top:6px"></div>');
+  $("bt").value=JSON.stringify({cats:S.cats,events:S.events,bdays:S.bdays,set:S.set});
+  $("bc").onclick=closeModal;
+  $("bl").onclick=()=>{
+    try{const o=JSON.parse($("bt").value);if(!Array.isArray(o.cats)||!Array.isArray(o.events))throw 0;S.cats=o.cats;S.events=o.events;S.bdays=Array.isArray(o.bdays)?o.bdays:[];S.set=o.set||{};S.hidden={};save();closeModal();apply();renderCats();render()}
+    catch(e){$("bm").textContent="Dit is geen geldige back-up."}
+  };
+};
+apply();renderCats();render();
+</script>
+</body>
+</html>

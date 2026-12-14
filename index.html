@@ -98,8 +98,8 @@ const $=id=>document.getElementById(id);
 const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
 let S={cats:[{id:"werk",name:"Werk",color:"#2f6fed"},{id:"school",name:"School",color:"#8e4ec6"},{id:"afspraak",name:"Afspraak",color:"#e5484d"},{id:"prive",name:"Privé",color:"#2e9e5b"},{id:"anders",name:"Anders",color:"#f08c00"}],events:[],hidden:{},bdays:[],set:{},rev:0,dirty:false};
 try{const r=localStorage.getItem("planning2027");if(r){const o=JSON.parse(r);if(o&&o.cats&&o.events)S=Object.assign(S,o)}}catch(e){}
-const SB_URL="https://ghhmcrotdjubombubxro.supabase.co";
-const SB_KEY="sb_publishable_EQ6MvNNNnAPUPyV6ahEzEg_sW20AMr3"; // publishable key: safe in the page; never put a secret key here
+const SB_URL="https://vmhgpqfysokxgmudjkux.supabase.co";
+const SB_KEY="sb_publishable_s2fD6eZJQG9FRc7Wy0PDVQ_D3MyX9l7"; // publishable key: safe in the page; never put a secret key here
 let sb=null,user=null,pushT=null,busy=false;
 const persist=()=>{try{localStorage.setItem("planning2027",JSON.stringify(S))}catch(e){}};
 const save=()=>{S.dirty=true;persist();queuePush()};

@@ -73,6 +73,21 @@ aside{display:flex;flex-direction:column;gap:12px}
 .wkn{text-align:center;color:var(--mute);font-size:12px;cursor:default}
 .jr{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--soft);cursor:pointer}.jr:hover{background:var(--soft)}.jr.empty{color:var(--mute)}.jr a{white-space:nowrap}
 .jd{width:64px;flex:none;color:var(--mute)}.jd b{color:var(--ink)}.jd.tdy b{background:var(--acc);color:#fff;border-radius:10px;padding:0 6px}.jn{color:var(--mute);font-size:12px}
+.pkbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.pkg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.pkgn{font-size:12px;color:var(--mute);min-width:150px}
+.pkt.on{background:var(--ink);color:var(--bg)}
+.pkmeta{color:var(--mute)}.tag{display:inline-block;font-size:12px;border:1px solid var(--soft);border-radius:999px;padding:0 8px;margin-left:4px;color:var(--ink)}
+.pkh3{margin:16px 0 8px;font-size:15px}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pk{background:var(--cardbg,var(--card));border:1px solid var(--soft);border-radius:calc(var(--rad,8px)*1.5);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:3px}.pk:hover{border-color:var(--acc)}
+.pktop{display:flex;gap:8px;align-items:flex-start}.pks{width:56px;height:56px;object-fit:contain;flex:none}
+.pkmv{display:flex;gap:2px}.pkmv button{padding:0 6px;font-size:11px}
+.pkl{font-size:13px}.pkl span{color:var(--mute);display:inline-block;min-width:64px}
+.pkm{margin:4px 0;padding:0;list-style:none;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.pkm i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.pkn2{font-size:12px;color:var(--mute);white-space:pre-wrap;max-height:4.2em;overflow:hidden}
+.pkadd{min-height:90px;border:2px dashed var(--soft);background:transparent;color:var(--mute)}
+.tb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin:1px 3px 1px 0}.tb3{padding:1px 3px;font-size:10px;margin:0}
+.pkot{border-collapse:collapse;font-size:12px;width:100%;min-width:660px}.pkot th,.pkot td{padding:3px;text-align:center;border-bottom:1px solid var(--soft)}.pkot th:first-child{text-align:left;padding-right:8px}.pkot td.bad{background:#e5484d33;font-weight:700;color:#e5484d}.pkot td.good{color:#2e9e5b;font-weight:700}
 @media print{header,aside,.seg{display:none}.wrap{display:block}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -81,7 +96,7 @@ aside{display:flex;flex-direction:column;gap:12px}
 <div class="wrap">
 <header>
 <h1 id="ttl">Planning 2027</h1>
-<div class="seg"><button id="vM" class="on">Maand</button><button id="vY">Jaar</button><button id="vB">🎂 Verjaardagen</button><button id="vJ">🎵 Muziek</button></div>
+<div class="seg"><button id="vM" class="on">Maand</button><button id="vY">Jaar</button><button id="vB">🎂 Verjaardagen</button><button id="vJ">🎵 Muziek</button><button id="vP">🎮 Pokémon</button></div>
 <button id="prev" aria-label="Vorige maand">←</button><button id="today">Vandaag</button><button id="next" aria-label="Volgende maand">→</button>
 <input id="q" type="search" placeholder="Zoeken…" style="width:150px">
 <button id="setb">⚙ Aanpassen</button><button class="pri" id="add">+ Afspraak</button>
@@ -107,7 +122,7 @@ const iso=(y,m,d)=>{const t=new Date(Date.UTC(y,m,d));return t.getUTCFullYear()+
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
-let S={cats:[{id:"werk",name:"Werk",color:"#2f6fed"},{id:"school",name:"School",color:"#8e4ec6"},{id:"afspraak",name:"Afspraak",color:"#e5484d"},{id:"prive",name:"Privé",color:"#2e9e5b"},{id:"anders",name:"Anders",color:"#f08c00"}],events:[],hidden:{},bdays:[],songs:[],set:{},rev:0,dirty:false};
+let S={cats:[{id:"werk",name:"Werk",color:"#2f6fed"},{id:"school",name:"School",color:"#8e4ec6"},{id:"afspraak",name:"Afspraak",color:"#e5484d"},{id:"prive",name:"Privé",color:"#2e9e5b"},{id:"anders",name:"Anders",color:"#f08c00"}],events:[],hidden:{},bdays:[],songs:[],teams:[],set:{},rev:0,dirty:false};
 try{const r=localStorage.getItem("planning2027");if(r){const o=JSON.parse(r);if(o&&o.cats&&o.events)S=Object.assign(S,o)}}catch(e){}
 const SB_URL="https://vmhgpqfysokxgmudjkux.supabase.co";
 const SB_KEY="sb_publishable_s2fD6eZJQG9FRc7Wy0PDVQ_D3MyX9l7"; // publishable key: safe in the page; never put a secret key here
@@ -117,7 +132,7 @@ const save=()=>{S.dirty=true;persist();queuePush()};
 const now=new Date(),todayISO=iso(now.getFullYear(),now.getMonth(),now.getDate());
 const nowMi=(now.getFullYear()-2027)*12+now.getMonth();let view="M",mon=Math.min(11,Math.max(-1,nowMi)),term="";
 const cat=id=>S.cats.find(c=>c.id===id)||S.cats[0]||{color:"#6b7280",name:"-"};
-const DEF={title:"Planning 2027",theme:"auto",acc:"#2f6fed",bg:"",font:"sys",cell:"112",line:"dark",wk:false,hol:true,bd:true,fonth:"",bgc:"#f6f6f4",pat:"none",patop:"12",glass:false,lw:"1",today:"circle",side:"right",fs:"15",rad:"8",hc:"#c0392b",ws:"1",chip:"fill",max:"4",tm:true,we:true,mw:"1280",bi:"🎂",sc:true,su:true};
+const DEF={title:"Planning 2027",theme:"auto",acc:"#2f6fed",bg:"",font:"sys",cell:"112",line:"dark",wk:false,hol:true,bd:true,fonth:"",bgc:"#f6f6f4",pat:"none",patop:"12",glass:false,lw:"1",today:"circle",side:"right",spr:true,fs:"15",rad:"8",hc:"#c0392b",ws:"1",chip:"fill",max:"4",tm:true,we:true,mw:"1280",bi:"🎂",sc:true,su:true};
 const cfg=()=>Object.assign({},DEF,S.set||{});
 const FONTS={
 sys:{t:"Standaard",s:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'},
@@ -187,14 +202,15 @@ function renderBdays(){
   let h='<div class="box"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0;flex:1">Verjaardagen ('+S.bdays.length+')</h3><button class="pri" data-bnew>+ Verjaardag</button></div>';
   if(!L.length)h+='<div style="color:var(--mute)">'+(S.bdays.length?"Niets gevonden.":"Nog geen verjaardagen. Voeg er een toe!")+"</div>";
   L.forEach(({b,n,y:yy})=>{const age=b.y?yy-b.y:null;
-    h+='<div class="up bdr" data-b="'+b.id+'"><span class="dot" style="background:'+b.color+'"></span><span style="flex:1"><b>'+esc(b.name)+"</b> · "+b.d+" "+MN[b.m].toLowerCase()+(age!=null?" · wordt "+age:"")+'</span><span class="cd">'+(n===0?"Vandaag! 🎉":n===1?"Morgen":"Over "+n+" dagen"+(yy!==+ref.slice(0,4)?" ("+yy+")":""))+"</span></div>"});
+    h+='<div class="up bdr" data-b="'+b.id+'"><span class="dot" style="background:'+b.color+'"></span><span style="flex:1"><b>'+esc(b.name)+"</b> · "+b.d+" "+MN[b.m].toLowerCase()+" · "+zod(b.m,b.d)+(age!=null?" · wordt "+age:"")+'</span><span class="cd">'+(n===0?"Vandaag! 🎉":n===1?"Morgen":"Over "+n+" dagen"+(yy!==+ref.slice(0,4)?" ("+yy+")":""))+"</span></div>"});
   $("main").innerHTML=h+"</div>";
 }
 function bform(b){
   const ed=!!b.id;let sel=b.color||COL[2];
-  openModal(`<h3 style="margin:0">${ed?"Verjaardag bewerken":"Nieuwe verjaardag"}</h3><label>Naam</label><input id="bN" value="${esc(b.name||"")}"><div class="row"><div><label>Dag</label><input id="bD" type="number" min="1" max="31" value="${b.d||""}"></div><div><label>Maand</label><select id="bM">${MN.map((m,i)=>`<option value="${i}"${b.m===i?" selected":""}>${m}</option>`).join("")}</select></div><div><label>Geboortejaar</label><input id="bY" type="number" min="1900" max="2027" placeholder="optioneel" value="${b.y||""}"></div></div><label>Kleur</label><div class="swatches" id="bC">${COL.map(c=>`<button class="sw${c===sel?" on":""}" data-k="${c}" style="background:${c}"></button>`).join("")}</div><div class="btns">${ed?'<button id="bX" style="margin-right:auto">Verwijderen</button>':""}<button id="bK">Annuleren</button><button class="pri" id="bOK">Opslaan</button></div>`);
+  openModal(`<h3 style="margin:0">${ed?"Verjaardag bewerken":"Nieuwe verjaardag"}</h3><label>Naam</label><input id="bN" value="${esc(b.name||"")}"><div class="row"><div><label>Dag</label><input id="bD" type="number" min="1" max="31" value="${b.d||""}"></div><div><label>Maand</label><select id="bM">${MN.map((m,i)=>`<option value="${i}"${b.m===i?" selected":""}>${m}</option>`).join("")}</select></div><div><label>Geboortejaar</label><input id="bY" type="number" min="1900" max="2027" placeholder="optioneel" value="${b.y||""}"></div></div><div id="bZ" style="margin-top:6px;color:var(--mute);font-size:13px"></div><label>Kleur</label><div class="swatches" id="bC">${COL.map(c=>`<button class="sw${c===sel?" on":""}" data-k="${c}" style="background:${c}"></button>`).join("")}</div><div class="btns">${ed?'<button id="bX" style="margin-right:auto">Verwijderen</button>':""}<button id="bK">Annuleren</button><button class="pri" id="bOK">Opslaan</button></div>`);
   $("bC").onclick=ev=>{const x=ev.target.closest(".sw");if(!x)return;sel=x.dataset.k;[...$("bC").children].forEach(y=>y.classList.toggle("on",y===x))};
   $("bK").onclick=closeModal;
+  const zu=()=>{const d=+$("bD").value,m=+$("bM").value;$("bZ").textContent=d>=1&&d<=31?"Sterrenbeeld: "+zod(m,d):""};$("modal").oninput=zu;zu();
   if(ed)$("bX").onclick=()=>{S.bdays=S.bdays.filter(x=>x.id!==b.id);save();closeModal();render()};
   $("bOK").onclick=()=>{
     const n=$("bN").value.trim(),d=+$("bD").value,m=+$("bM").value,max=m===1?29:new Date(2027,m+1,0).getDate();
@@ -231,9 +247,9 @@ ${ck("sTm",c.tm,"Starttijd tonen bij afspraken")}${ck("sWe",c.we,"Weekend licht 
 <h4>Tonen</h4>
 ${ck("sW",c.wk,"Weeknummers")}${ck("sHo",c.hol,"Feestdagen")}${ck("sBd",c.bd,"Verjaardagen in de kalender")}
 <label>Icoon voor verjaardagen</label><select id="sBi">${op([["🎂","🎂 Taart"],["🎈","🎈 Ballon"],["🎉","🎉 Feest"],["🎁","🎁 Cadeau"]],c.bi)}</select>
-${ck("sSc",c.sc,"Categorieën in de zijbalk")}${ck("sSu",c.su,"Eerstvolgende afspraken in de zijbalk")}
+${ck("sSp",c.spr,"Show Pokémon sprites (loads images from pokemondb.net)")}${ck("sSc",c.sc,"Categorieën in de zijbalk")}${ck("sSu",c.su,"Eerstvolgende afspraken in de zijbalk")}
 <div class="btns"><button id="sR" style="margin-right:auto">Standaard herstellen</button><button class="pri" id="sK">Klaar</button></div>`);
-  const up=()=>{S.set={title:$("sT").value,theme:$("sTh").value,acc:$("sA").value,bg:$("sB").value,bgc:$("sBgc").value,pat:$("sPat").value,patop:$("sPo").value,glass:$("sGl").checked,font:$("sF").value,fonth:$("sFh").value,fs:$("sFs").value,rad:$("sRad").value,line:$("sL").value,lw:$("sLw").value,today:$("sTd").value,side:$("sSd").value,hc:$("sHc").value,ws:$("sWs").value,cell:$("sH").value,chip:$("sCh").value,max:$("sMx").value,mw:$("sMw").value,tm:$("sTm").checked,we:$("sWe").checked,wk:$("sW").checked,hol:$("sHo").checked,bd:$("sBd").checked,bi:$("sBi").value,sc:$("sSc").checked,su:$("sSu").checked};save();apply();render()};
+  const up=()=>{S.set={title:$("sT").value,theme:$("sTh").value,acc:$("sA").value,bg:$("sB").value,bgc:$("sBgc").value,pat:$("sPat").value,patop:$("sPo").value,glass:$("sGl").checked,font:$("sF").value,fonth:$("sFh").value,fs:$("sFs").value,rad:$("sRad").value,line:$("sL").value,lw:$("sLw").value,today:$("sTd").value,side:$("sSd").value,hc:$("sHc").value,ws:$("sWs").value,cell:$("sH").value,chip:$("sCh").value,max:$("sMx").value,mw:$("sMw").value,tm:$("sTm").checked,we:$("sWe").checked,wk:$("sW").checked,hol:$("sHo").checked,bd:$("sBd").checked,bi:$("sBi").value,sc:$("sSc").checked,su:$("sSu").checked,spr:$("sSp").checked};save();apply();render()};
   $("modal").oninput=ev=>{if(ev.target.id==="sBgc")$("sB").value="custom";up()};
   $("sSw").onclick=ev=>{const x=ev.target.closest(".sw");if(!x)return;$("sA").value=x.dataset.k;[...$("sSw").querySelectorAll(".sw")].forEach(y=>y.classList.toggle("on",y===x));up()};
   $("sR").onclick=()=>{S.set={};save();apply();render();sform()};
@@ -285,12 +301,145 @@ function jform(x){
   };
   setTimeout(()=>{const e=$("jT");if(e)e.focus()},0);
 }
+const ZS=[["Aquarius","♒"],["Pisces","♓"],["Aries","♈"],["Taurus","♉"],["Gemini","♊"],["Cancer","♋"],["Leo","♌"],["Virgo","♍"],["Libra","♎"],["Scorpio","♏"],["Sagittarius","♐"],["Capricorn","♑"]];
+const ZC=[20,19,21,20,21,21,23,23,23,23,22,22];
+const zod=(m,d)=>{const z=ZS[d>=ZC[m]?m:(m+11)%12];return z[1]+" "+z[0]};
+
+const TYPES=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
+const TCOL={Normal:"#A8A77A",Fire:"#EE8130",Water:"#6390F0",Electric:"#F7D02C",Grass:"#7AC74C",Ice:"#96D9D6",Fighting:"#C22E28",Poison:"#A33EA1",Ground:"#E2BF65",Flying:"#A98FF3",Psychic:"#F95587",Bug:"#A6B91A",Rock:"#B6A136",Ghost:"#735797",Dragon:"#6F35FC",Dark:"#705746",Steel:"#B7B7CE",Fairy:"#D685AD"};
+const TLIGHT={Normal:1,Electric:1,Ice:1,Ground:1,Steel:1,Fairy:1,Flying:1};
+const CH={Normal:[[],["Rock","Steel"],["Ghost"]],Fire:[["Grass","Ice","Bug","Steel"],["Fire","Water","Rock","Dragon"],[]],Water:[["Fire","Ground","Rock"],["Water","Grass","Dragon"],[]],Electric:[["Water","Flying"],["Electric","Grass","Dragon"],["Ground"]],Grass:[["Water","Ground","Rock"],["Fire","Grass","Poison","Flying","Bug","Dragon","Steel"],[]],Ice:[["Grass","Ground","Flying","Dragon"],["Fire","Water","Ice","Steel"],[]],Fighting:[["Normal","Ice","Rock","Dark","Steel"],["Poison","Flying","Psychic","Bug","Fairy"],["Ghost"]],Poison:[["Grass","Fairy"],["Poison","Ground","Rock","Ghost"],["Steel"]],Ground:[["Fire","Electric","Poison","Rock","Steel"],["Grass","Bug"],["Flying"]],Flying:[["Grass","Fighting","Bug"],["Electric","Rock","Steel"],[]],Psychic:[["Fighting","Poison"],["Psychic","Steel"],["Dark"]],Bug:[["Grass","Psychic","Dark"],["Fire","Fighting","Poison","Flying","Ghost","Steel","Fairy"],[]],Rock:[["Fire","Ice","Flying","Bug"],["Fighting","Ground","Steel"],[]],Ghost:[["Psychic","Ghost"],["Dark"],["Normal"]],Dragon:[["Dragon"],["Steel"],["Fairy"]],Dark:[["Psychic","Ghost"],["Fighting","Dark","Fairy"],[]],Steel:[["Ice","Rock","Fairy"],["Fire","Water","Electric","Steel"],[]],Fairy:[["Fighting","Dragon","Dark"],["Fire","Poison","Steel"],[]]};
+const mult=(a,t)=>{const c=CH[a];return c[0].includes(t)?2:c[1].includes(t)?0.5:c[2].includes(t)?0:1};
+const eff=(a,ts)=>ts.reduce((m,t)=>m*mult(a,t),1);
+const NAT=[["Hardy"],["Lonely","Atk","Def"],["Brave","Atk","Spe"],["Adamant","Atk","SpA"],["Naughty","Atk","SpD"],["Bold","Def","Atk"],["Docile"],["Relaxed","Def","Spe"],["Impish","Def","SpA"],["Lax","Def","SpD"],["Timid","Spe","Atk"],["Hasty","Spe","Def"],["Serious"],["Jolly","Spe","SpA"],["Naive","Spe","SpD"],["Modest","SpA","Atk"],["Mild","SpA","Def"],["Quiet","SpA","Spe"],["Bashful"],["Rash","SpA","SpD"],["Calm","SpD","Atk"],["Gentle","SpD","Def"],["Sassy","SpD","Spe"],["Careful","SpD","SpA"],["Quirky"]];
+const natTxt=n=>{const x=NAT.find(a=>a[0]===n);if(!x)return"";return x[1]?x[0]+" (+"+x[1]+" −"+x[2]+")":x[0]+" (neutral)"};
+const GAMES=["Red / Blue","Yellow","Gold / Silver","Crystal","Ruby / Sapphire","FireRed / LeafGreen","Emerald","Diamond / Pearl","Platinum","HeartGold / SoulSilver","Black / White","Black 2 / White 2","X / Y","Omega Ruby / Alpha Sapphire","Sun / Moon","Ultra Sun / Ultra Moon","Let's Go Pikachu / Eevee","Sword / Shield","Brilliant Diamond / Shining Pearl","Legends: Arceus","Scarlet / Violet","Radical Red","Inclement Emerald","Pokémon Unbound","Renegade Platinum","Emerald Kaizo"];
+const ITEMS=["Leftovers","Choice Band","Choice Specs","Choice Scarf","Life Orb","Focus Sash","Assault Vest","Rocky Helmet","Eviolite","Sitrus Berry","Lum Berry","Black Sludge","Expert Belt","Muscle Band","Wise Glasses","Light Clay","Heavy-Duty Boots","Safety Goggles","Shell Bell","Scope Lens","King's Rock","Toxic Orb","Flame Orb","Booster Energy","Mystic Water","Charcoal","Magnet"];
+const ROLES=["Physical Sweeper","Special Sweeper","Physical Wall","Special Wall","Tank","Support","Pivot","Lead","Revenge Killer","Cleric","Hazard Setter","HM Slave"];
+let pkSel="";
+const ST_EN={Gepland:"Planned",Bezig:"In progress",Gepauzeerd:"Paused",Uitgespeeld:"Completed"};
+const stEn=v=>ST_EN[v]||v||"";
+const curTeam=()=>S.teams.find(t=>t.id===pkSel)||S.teams[0];
+const tb=t=>t?'<span class="tb" style="background:'+TCOL[t]+';color:'+(TLIGHT[t]?"#1c1c1a":"#fff")+'">'+t+"</span>":"";
+const tb3=t=>'<span class="tb tb3" style="background:'+TCOL[t]+';color:'+(TLIGHT[t]?"#1c1c1a":"#fff")+'" title="'+t+'">'+t.slice(0,3)+"</span>";
+const slugUrl=n=>"https://img.pokemondb.net/sprites/home/normal/"+encodeURIComponent(String(n).toLowerCase().replace(/[.'’:]/g,"").trim().replace(/\s+/g,"-"))+".png";
+const spriteUrl=m=>m.sprite?(/^https?:\/\//i.test(m.sprite)?m.sprite:slugUrl(m.sprite)):slugUrl(m.species||"");
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("pks"))t.style.display="none"},true);
+
+function pkCard(m,i,slot,n){
+  const url=cfg().spr&&m.species?spriteUrl(m):"";
+  const mv=[0,1,2,3].map(k=>{const x=(m.moves||[])[k];if(!x)return"";const ty=(m.mt||[])[k];return"<li>"+(ty?'<i style="background:'+TCOL[ty]+'" title="'+ty+'"></i>':"")+esc(x)+"</li>"}).join("");
+  return '<div class="pk" data-pk="'+m.id+'"><div class="pktop">'+(url?'<img class="pks" src="'+esc(url)+'" alt="" loading="lazy">':"")
+   +'<div style="flex:1;min-width:0"><div><b>'+esc(m.nick||m.species)+"</b>"+(m.nick?' <span class="jn">('+esc(m.species)+")</span>":"")+(m.shiny?" ★":"")+(m.lvl?' <span class="jn">Lv '+esc(m.lvl)+"</span>":"")+"</div><div>"+tb(m.t1)+tb(m.t2)+(m.tera?'<span class="jn">Tera</span> '+tb(m.tera):"")+"</div></div>"
+   +'<span class="pkmv"><button data-mv="-1" data-slot="'+slot+'" data-i="'+i+'" title="Move earlier"'+(i===0?" disabled":"")+'>◀</button><button data-mv="1" data-slot="'+slot+'" data-i="'+i+'" title="Move later"'+(i===n-1?" disabled":"")+'>▶</button></span></div>'
+   +'<div class="pkl"><span>Ability</span>'+esc(m.ability||"-")+'</div><div class="pkl"><span>Item</span>'+esc(m.item||"-")+'</div><div class="pkl"><span>Nature</span>'+esc(natTxt(m.nature)||"-")+"</div>"
+   +(m.evs?'<div class="pkl"><span>EVs / IVs</span>'+esc(m.evs)+"</div>":"")
+   +(mv?'<ul class="pkm">'+mv+"</ul>":"")
+   +(m.cov?'<div class="pkl"><span>Coverage</span>'+esc(m.cov)+"</div>":"")
+   +(m.loc?'<div class="pkl"><span>Location</span>'+esc(m.loc)+"</div>":"")
+   +(m.role?'<div><span class="tag" style="margin-left:0">'+esc(m.role)+"</span></div>":"")
+   +(m.notes?'<div class="pkn2">'+esc(m.notes)+"</div>":"")+"</div>";
+}
+function pkOverview(t){
+  const mons=t.main.filter(m=>m.t1),ty=m=>[m.t1,m.t2].filter(Boolean);
+  if(!mons.length)return"";
+  const row=(label,f,cls)=>"<tr><th>"+label+"</th>"+TYPES.map(x=>{const n=f(x);return'<td class="'+(cls(n)||"")+'">'+(n||"·")+"</td>"}).join("")+"</tr>";
+  let h='<div class="box" style="margin-top:12px"><h3>Team type overview</h3><div class="scroll"><table class="pkot"><tr><th>Attacking type</th>'+TYPES.map(x=>"<th>"+tb3(x)+"</th>").join("")+"</tr>";
+  h+=row("Weak (2×+)",x=>mons.filter(m=>eff(x,ty(m))>=2).length,n=>n>=3?"bad":n>=2?"bad":"");
+  h+=row("Resist",x=>mons.filter(m=>{const e=eff(x,ty(m));return e>0&&e<1}).length,n=>n>=2?"good":"");
+  h+=row("Immune",x=>mons.filter(m=>eff(x,ty(m))===0).length,n=>n>=1?"good":"");
+  const mt=[];t.main.forEach(m=>(m.mt||[]).forEach(y=>{if(y)mt.push(y)}));
+  if(mt.length)h+="<tr><th>Moves hit super effectively</th>"+TYPES.map(d=>{const ok=mt.some(a=>mult(a,d)>=2);return'<td class="'+(ok?"good":"bad")+'">'+(ok?"✓":"✗")+"</td>"}).join("")+"</tr>";
+  return h+'</table></div><div class="jn" style="margin-top:6px">Based on the types of your team (without abilities) and the Gen 6+ type chart. Moves only count if you chose a type for them.</div></div>';
+}
+function renderPoke(){
+  const T=S.teams;
+  if(!T.length){$("main").innerHTML='<div class="box"><h3>🎮 Pokémon teams</h3><p style="color:var(--mute)">No teams yet. Create a team per game or ROM hack.</p><button class="pri" data-pteamnew>+ Team</button></div>';return}
+  const t=curTeam();pkSel=t.id;
+  const groups={};T.forEach(x=>{const g=x.game||"Other";(groups[g]=groups[g]||[]).push(x)});
+  let h='<div class="box"><div class="pkbar"><h3 style="margin:0;flex:1">🎮 Pokémon teams</h3><button class="pri" data-pteamnew>+ Team</button></div>';
+  Object.keys(groups).sort().forEach(g=>{h+='<div class="pkg"><span class="pkgn">'+esc(g)+"</span>"+groups[g].map(x=>'<button class="pkt'+(x.id===t.id?" on":"")+'" data-pteam="'+x.id+'">'+esc(x.name||"Team")+"</button>").join("")+"</div>"});
+  h+="</div>";
+  h+='<div class="box" style="margin-top:12px"><div class="pkbar"><h3 style="margin:0;flex:1">'+esc(t.name||"Team")+'</h3><button data-pteamedit>✎ Edit team</button></div><div class="pkmeta">'+esc(t.game||"-")+(t.hack?' <span class="tag">ROM hack'+(t.base?" based on "+esc(t.base):"")+"</span>":"")+(t.status?' <span class="tag">'+esc(stEn(t.status))+"</span>":"")+(t.prog?" · "+esc(t.prog):"")+(t.rules?" · "+esc(t.rules):"")+"</div>"+(t.notes?'<div class="pkn2" style="max-height:none;margin-top:6px">'+esc(t.notes)+"</div>":"")+"</div>";
+  h+='<h3 class="pkh3">Team ('+t.main.length+'/6)</h3><div class="pkgrid">'+t.main.map((m,i)=>pkCard(m,i,"main",t.main.length)).join("")+(t.main.length<6?'<button class="pkadd" data-pknew="main">+ Pokémon</button>':"")+"</div>";
+  h+='<h3 class="pkh3">Reserve / replacements ('+t.alt.length+')</h3><div class="pkgrid">'+t.alt.map((m,i)=>pkCard(m,i,"alt",t.alt.length)).join("")+'<button class="pkadd" data-pknew="alt">+ Reserve</button></div>';
+  $("main").innerHTML=h+pkOverview(t);
+}
+function pokeClick(ev){
+  const g=q=>ev.target.closest(q);let x;
+  if(x=g("[data-mv]")){const t=curTeam(),a=t&&t[x.dataset.slot],i=+x.dataset.i,j=i+ +x.dataset.mv;if(a&&j>=0&&j<a.length){const z=a[i];a[i]=a[j];a[j]=z;save();render()}return true}
+  if(x=g("[data-pknew]")){pform(null,x.dataset.pknew);return true}
+  if(x=g("[data-pk]")){pform(x.dataset.pk);return true}
+  if(g("[data-pteamnew]")){tform({});return true}
+  if(g("[data-pteamedit]")){tform(curTeam());return true}
+  if(x=g("[data-pteam]")){pkSel=x.dataset.pteam;render();return true}
+  return false;
+}
+function tform(t){
+  const ed=!!t.id,op=(a,v)=>a.map(k=>`<option value="${k}"${k===v?" selected":""}>${k||"-"}</option>`).join("");
+  openModal(`<h3 style="margin:0">${ed?"Edit team":"New team"}</h3>
+<label>Team name</label><input id="tN" value="${esc(t.name||"")}" placeholder="E.g. Main team or Nuzlocke run 2">
+<label>Game or ROM hack</label><input id="tG" list="dlGames" value="${esc(t.game||"")}"><datalist id="dlGames">${GAMES.map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
+<label class="chk"><input type="checkbox" id="tH"${t.hack?" checked":""}>This is a ROM hack</label>
+<label>Based on (optional)</label><input id="tB" value="${esc(t.base||"")}" placeholder="E.g. FireRed">
+<div class="row"><div><label>Status</label><select id="tS">${op(["","Planned","In progress","Paused","Completed"],stEn(t.status))}</select></div><div><label>Progress</label><input id="tP" value="${esc(t.prog||"")}" placeholder="Badge 5, Elite Four…"></div></div>
+<label>Rules or challenge</label><input id="tR" value="${esc(t.rules||"")}" placeholder="Nuzlocke, level cap, no items…">
+<label>Notes</label><textarea id="tNo" rows="3">${esc(t.notes||"")}</textarea>
+<div class="btns">${ed?'<button id="tX" style="margin-right:auto">Delete</button>':""}<button id="tK">Cancel</button><button class="pri" id="tOK">Save</button></div>`);
+  $("tK").onclick=closeModal;
+  if(ed)$("tX").onclick=()=>{if($("tX").dataset.sure){S.teams=S.teams.filter(z=>z.id!==t.id);pkSel="";save();closeModal();render()}else{$("tX").dataset.sure="1";$("tX").textContent="Sure? All its Pokémon will be deleted"}};
+  $("tOK").onclick=()=>{
+    const n=$("tN").value.trim();if(!n){$("tN").style.borderColor="#e5484d";return}
+    const o={id:t.id||"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:n,game:$("tG").value.trim(),hack:$("tH").checked,base:$("tB").value.trim(),status:$("tS").value,prog:$("tP").value.trim(),rules:$("tR").value.trim(),notes:$("tNo").value,main:t.main||[],alt:t.alt||[]};
+    if(ed)S.teams=S.teams.map(z=>z.id===t.id?o:z);else S.teams.push(o);
+    pkSel=o.id;save();closeModal();render();
+  };
+  setTimeout(()=>{const e=$("tN");if(e)e.focus()},0);
+}
+function pform(mid,slot0){
+  const t=curTeam();if(!t)return;
+  let m={},slot=slot0||"main",idx=-1;
+  if(mid)["main","alt"].forEach(sl=>{const i=t[sl].findIndex(z=>z.id===mid);if(i>=0){m=t[sl][i];slot=sl;idx=i}});
+  const ed=idx>=0,op=(a,v)=>a.map(k=>`<option value="${k}"${k===v?" selected":""}>${k||"-"}</option>`).join(""),ty=(id,v)=>`<select id="${id}">${op([""].concat(TYPES),v||"")}</select>`;
+  const mvs=[0,1,2,3].map(k=>`<div class="row" style="margin-top:6px"><div style="flex:0 0 120px">${ty("pMt"+k,(m.mt||[])[k])}</div><div><input id="pM${k}" value="${esc((m.moves||[])[k]||"")}" placeholder="Move ${k+1}"></div></div>`).join("");
+  openModal(`<h3 style="margin:0">${ed?"Edit Pokémon":"New Pokémon"}</h3>
+<div class="row"><div><label>Pokémon</label><input id="pS" value="${esc(m.species||"")}" placeholder="E.g. Garchomp"></div><div><label>Nickname</label><input id="pN" value="${esc(m.nick||"")}"></div></div>
+<div class="row"><div><label>Level</label><input id="pLv" type="number" min="1" max="100" value="${esc(m.lvl||"")}"></div><div><label>Slot</label><select id="pPl"><option value="main"${slot==="main"?" selected":""}>Team</option><option value="alt"${slot==="alt"?" selected":""}>Reserve</option></select></div></div>
+<label class="chk"><input type="checkbox" id="pSh"${m.shiny?" checked":""}>Shiny ★</label>
+<div class="row"><div><label>Type 1</label>${ty("pT1",m.t1)}</div><div><label>Type 2</label>${ty("pT2",m.t2)}</div><div><label>Tera type</label>${ty("pTe",m.tera)}</div></div>
+<div class="row"><div><label>Ability</label><input id="pAb" value="${esc(m.ability||"")}"></div><div><label>Nature</label><select id="pNa"><option value="">-</option>${NAT.map(n=>`<option value="${n[0]}"${n[0]===m.nature?" selected":""}>${natTxt(n[0])}</option>`).join("")}</select></div></div>
+<label>Held item</label><input id="pIt" list="dlItems" value="${esc(m.item||"")}"><datalist id="dlItems">${ITEMS.map(i=>`<option value="${esc(i)}">`).join("")}</datalist>
+<label>EVs / IVs</label><input id="pEv" value="${esc(m.evs||"")}" placeholder="E.g. 252 Atk / 4 Def / 252 Spe">
+<label>Moves (type optional)</label>${mvs}
+<label>Possible coverage moves</label><textarea id="pCov" rows="2" placeholder="E.g. Ice Beam, Earthquake, U-turn">${esc(m.cov||"")}</textarea>
+<div class="row"><div><label>Role</label><input id="pRo" list="dlRoles" value="${esc(m.role||"")}"><datalist id="dlRoles">${ROLES.map(r=>`<option value="${r}">`).join("")}</datalist></div><div><label>Where found</label><input id="pLoc" value="${esc(m.loc||"")}"></div></div>
+<label>Sprite (name or link, optional)</label><input id="pSp" value="${esc(m.sprite||"")}" placeholder="Default: the Pokémon's name">
+<label>Notes</label><textarea id="pNo" rows="3">${esc(m.notes||"")}</textarea>
+<div id="pErr" style="color:#e5484d;font-size:13px;margin-top:8px"></div>
+<div class="btns">${ed?'<button id="pX" style="margin-right:auto">Delete</button>':""}<button id="pK">Cancel</button><button class="pri" id="pOK">Save</button></div>`);
+  $("pK").onclick=closeModal;
+  if(ed)$("pX").onclick=()=>{t[slot].splice(idx,1);save();closeModal();render()};
+  $("pOK").onclick=()=>{
+    const sp=$("pS").value.trim();if(!sp){$("pS").style.borderColor="#e5484d";return}
+    const o={id:m.id||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,4),species:sp,nick:$("pN").value.trim(),lvl:$("pLv").value,shiny:$("pSh").checked,t1:$("pT1").value,t2:$("pT2").value,tera:$("pTe").value,ability:$("pAb").value.trim(),nature:$("pNa").value,item:$("pIt").value.trim(),evs:$("pEv").value.trim(),moves:[0,1,2,3].map(k=>$("pM"+k).value.trim()),mt:[0,1,2,3].map(k=>$("pMt"+k).value),cov:$("pCov").value.trim(),role:$("pRo").value.trim(),loc:$("pLoc").value.trim(),sprite:$("pSp").value.trim(),notes:$("pNo").value};
+    const target=$("pPl").value;
+    if(ed&&target===slot){t[slot][idx]=o}
+    else{
+      const others=ed?t.main.filter(z=>z.id!==o.id):t.main;
+      if(target==="main"&&others.length>=6){$("pErr").textContent="The team is full (6). Choose Reserve or remove a Pokémon first.";return}
+      if(ed)t[slot].splice(idx,1);
+      t[target].push(o);
+    }
+    save();closeModal();render();
+  };
+  setTimeout(()=>{const e=$("pS");if(e)e.focus()},0);
+}
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-const payload=()=>({cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,set:S.set});
+const payload=()=>({cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,teams:S.teams,set:S.set});
 function setSync(t){const el=$("sync");if(el)el.textContent=t}
 function queuePush(){if(!sb||!user)return;clearTimeout(pushT);setSync("Wijzigingen worden opgeslagen…");pushT=setTimeout(push,900)}
 async function pull(){const {data,error}=await sb.from("planner").select("data,rev").eq("user_id",user.id).maybeSingle();if(error)throw error;return data}
-function loadRemote(r){const d=r.data||{};S.cats=d.cats||S.cats;S.events=d.events||[];S.bdays=d.bdays||[];S.songs=d.songs||[];S.set=d.set||{};S.rev=r.rev;S.dirty=false;persist();apply();renderCats();render();setSync("Gesynchroniseerd ✓")}
+function loadRemote(r){const d=r.data||{};S.cats=d.cats||S.cats;S.events=d.events||[];S.bdays=d.bdays||[];S.songs=d.songs||[];S.teams=d.teams||[];S.set=d.set||{};S.rev=r.rev;S.dirty=false;persist();apply();renderCats();render();setSync("Gesynchroniseerd ✓")}
 async function push(){
   if(!sb||!user||busy)return;busy=true;clearTimeout(pushT);setSync("Opslaan…");
   try{
@@ -394,9 +543,9 @@ function renderUp(){
   $("up").innerHTML=out.length?out.slice(0,8).map(([k,e])=>'<div class="up" data-d="'+k+'" data-e="'+e.id+'"><span class="dot" style="background:'+cat(e.cat).color+'"></span><span><b>'+k.slice(8)+"-"+k.slice(5,7)+"</b> "+esc(evLabel(e,1))+"</span></div>").join(""):'<span style="color:var(--mute)">Nog niets gepland.</span>';
 }
 function render(){
-  $("vM").classList.toggle("on",view==="M");$("vY").classList.toggle("on",view==="Y");$("vB").classList.toggle("on",view==="B");$("vJ").classList.toggle("on",view==="J");
+  $("vM").classList.toggle("on",view==="M");$("vY").classList.toggle("on",view==="Y");$("vB").classList.toggle("on",view==="B");$("vJ").classList.toggle("on",view==="J");$("vP").classList.toggle("on",view==="P");
   $("prev").style.visibility=$("next").style.visibility=(view==="M"||view==="J")?"visible":"hidden";
-  view==="M"?renderMonth():view==="Y"?renderYear():view==="J"?renderJournal():renderBdays();renderUp();
+  view==="M"?renderMonth():view==="Y"?renderYear():view==="J"?renderJournal():view==="P"?renderPoke():renderBdays();renderUp();
 }
 function openModal(h){$("modal").oninput=null;$("modal").innerHTML=h;$("ov").classList.add("show")}
 function closeModal(){$("ov").classList.remove("show")}
@@ -423,7 +572,7 @@ function form(e){
   };
   setTimeout(()=>{const e=$("fT");if(e)e.focus()},0);
 }
-$("main").onclick=ev=>{if(ev.target.id==="jAll"){jAll=ev.target.checked;renderJournal();return}if(ev.target.closest("a"))return;if(ev.target.closest("[data-jnew]")){jform({date:defDate()});return}const sg=ev.target.closest("[data-song]");if(sg){const x=S.songs.find(z=>z.id===sg.dataset.song);if(x)jform(x);return}const jd=ev.target.closest("[data-jd]");if(jd){jform({date:jd.dataset.jd});return}if(ev.target.closest("[data-bnew]")){bform({});return}const bb=ev.target.closest("[data-b]");if(bb){const x=S.bdays.find(z=>z.id===bb.dataset.b);if(x)bform(x);return}
+$("main").onclick=ev=>{if(ev.target.id==="jAll"){jAll=ev.target.checked;renderJournal();return}if(pokeClick(ev))return;if(ev.target.closest("a"))return;if(ev.target.closest("[data-jnew]")){jform({date:defDate()});return}const sg=ev.target.closest("[data-song]");if(sg){const x=S.songs.find(z=>z.id===sg.dataset.song);if(x)jform(x);return}const jd=ev.target.closest("[data-jd]");if(jd){jform({date:jd.dataset.jd});return}if(ev.target.closest("[data-bnew]")){bform({});return}const bb=ev.target.closest("[data-b]");if(bb){const x=S.bdays.find(z=>z.id===bb.dataset.b);if(x)bform(x);return}
   const e=ev.target.closest("[data-e]");
   if(e){const x=S.events.find(z=>z.id===e.dataset.e);if(x)form(x);return}
   const m=ev.target.closest("[data-m]");
@@ -451,16 +600,16 @@ $("add").onclick=()=>form({date:defDate()});
 $("prev").onclick=()=>{mon=Math.max(-1,mon-1);render()};
 $("next").onclick=()=>{mon=Math.min(11,mon+1);render()};
 $("today").onclick=()=>{mon=Math.min(11,Math.max(-1,nowMi));if(view!=="J")view="M";render()};
-$("vM").onclick=()=>{view="M";render()};$("vY").onclick=()=>{view="Y";render()};$("vB").onclick=()=>{view="B";render()};$("vJ").onclick=()=>{view="J";render()};
+$("vM").onclick=()=>{view="M";render()};$("vY").onclick=()=>{view="Y";render()};$("vB").onclick=()=>{view="B";render()};$("vJ").onclick=()=>{view="J";render()};$("vP").onclick=()=>{view="P";render()};
 $("q").oninput=e=>{term=e.target.value.trim().toLowerCase();render()};
 $("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
 document.onkeydown=e=>{if(e.key==="Escape")closeModal()};
 $("bk").onclick=()=>{
   openModal('<h3 style="margin:0">Back-up</h3><label>Kopieer deze tekst om je planning te bewaren. Plak eerder bewaarde tekst hier om te herstellen.</label><textarea id="bt" rows="9"></textarea><div class="btns"><button id="bc">Sluiten</button><button class="pri" id="bl">Laden</button></div><div id="bm" style="font-size:12px;color:var(--mute);margin-top:6px"></div>');
-  $("bt").value=JSON.stringify({cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,set:S.set});
+  $("bt").value=JSON.stringify({cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,teams:S.teams,set:S.set});
   $("bc").onclick=closeModal;
   $("bl").onclick=()=>{
-    try{const o=JSON.parse($("bt").value);if(!Array.isArray(o.cats)||!Array.isArray(o.events))throw 0;S.cats=o.cats;S.events=o.events;S.bdays=Array.isArray(o.bdays)?o.bdays:[];S.songs=Array.isArray(o.songs)?o.songs:[];S.set=o.set||{};S.hidden={};save();closeModal();apply();renderCats();render()}
+    try{const o=JSON.parse($("bt").value);if(!Array.isArray(o.cats)||!Array.isArray(o.events))throw 0;S.cats=o.cats;S.events=o.events;S.bdays=Array.isArray(o.bdays)?o.bdays:[];S.songs=Array.isArray(o.songs)?o.songs:[];S.teams=Array.isArray(o.teams)?o.teams:[];S.set=o.set||{};S.hidden={};save();closeModal();apply();renderCats();render()}
     catch(e){$("bm").textContent="Dit is geen geldige back-up."}
   };
 };

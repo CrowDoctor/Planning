@@ -78,7 +78,10 @@ aside{display:flex;flex-direction:column;gap:12px}
 .pkt.on{background:var(--ink);color:var(--bg)}
 .pkmeta{color:var(--mute)}.tag{display:inline-block;font-size:12px;border:1px solid var(--soft);border-radius:999px;padding:0 8px;margin-left:4px;color:var(--ink)}
 .pkh3{margin:16px 0 8px;font-size:15px}
-.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pk{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){.pkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pkgrid{grid-template-columns:minmax(0,1fr)}}
 .pk{background:var(--cardbg,var(--card));border:1px solid var(--soft);border-radius:calc(var(--rad,8px)*1.5);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:3px}.pk:hover{border-color:var(--acc)}
 .pktop{display:flex;gap:8px;align-items:flex-start}.pks{width:56px;height:56px;object-fit:contain;flex:none}
 .pkmv{display:flex;gap:2px}.pkmv button{padding:0 6px;font-size:11px}
@@ -105,7 +108,7 @@ aside{display:flex;flex-direction:column;gap:12px}
 <aside>
 <div class="box" id="bxCat"><h3>Categorieën (kleur &amp; filter)</h3><div id="cats"></div><button id="newcat" style="margin-top:6px">+ Categorie</button></div>
 <div class="box" id="bxUp"><h3>Eerstvolgende</h3><div id="up"></div></div>
-<div class="box"><h3>Synchronisatie</h3><div id="sync" style="font-size:13px;color:var(--mute);margin-bottom:8px">Niet ingelogd</div><button id="acct">Inloggen</button></div>
+<div class="box"><h3>Synchronisatie</h3><div id="sync" style="font-size:13px;color:var(--mute);margin-bottom:8px">Niet ingelogd</div><button id="acct">Inloggen</button> <button id="syncNow">Nu synchroniseren</button><div style="font-size:12px;color:var(--mute);margin-top:8px">Pagina-versie 2026-12-24</div></div>
 <div class="box"><h3>Back-up</h3><button id="bk">Exporteren / importeren</button></div>
 </aside>
 </div>
@@ -188,7 +191,7 @@ function apply(){
   else if(c.bg.indexOf("g:")===0&&GR[c.bg.slice(2)]){const g=GR[c.bg.slice(2)][dark?1:0];grad="linear-gradient(135deg,"+g[0]+","+g[1]+")";bgv=g[0]}
   if(bgv)st.setProperty("--bg",bgv);else st.removeProperty("--bg");
   const L=bgLayers(c,grad);st.setProperty("--bgi",L.i);st.setProperty("--bgs",L.s);
-  st.setProperty("--ff",fontStack(c.font));st.setProperty("--fh",fontStack(c.fonth||c.font));loadFonts([c.font,c.fonth]);st.setProperty("--lw",c.lw+"px");st.setProperty("--cardbg",c.glass?"color-mix(in srgb,var(--card) 70%,transparent)":"var(--card)");st.setProperty("--blur",c.glass?"8px":"0px");r.setAttribute("data-today",c.today);r.setAttribute("data-side",c.side);st.setProperty("--ch",c.cell+"px");st.setProperty("--fs",c.fs+"px");st.setProperty("--rad",c.rad+"px");st.setProperty("--hc",c.hc);st.setProperty("--mw",c.mw==="full"?"100%":c.mw+"px");r.setAttribute("data-chip",c.chip);$("bxCat").style.display=c.sc?"":"none";$("bxUp").style.display=c.su?"":"none";
+  st.setProperty("--ff",fontStack(c.font));st.setProperty("--fh",fontStack(c.fonth||c.font));loadFonts([c.font,c.fonth]);st.setProperty("--lw",c.lw+"px");st.setProperty("--cardbg",c.glass?"color-mix(in srgb,var(--card) 70%,transparent)":"var(--card)");st.setProperty("--blur",c.glass?"8px":"0px");r.setAttribute("data-today",c.today);r.setAttribute("data-side",c.side);st.setProperty("--ch",c.cell+"px");st.setProperty("--fs",c.fs+"px");st.setProperty("--rad",c.rad+"px");st.setProperty("--hc",c.hc);st.setProperty("--mw",c.mw==="full"?"100%":c.mw+"px");r.setAttribute("data-chip",c.chip);
   if(c.line==="soft")st.setProperty("--line","var(--mute)");else st.removeProperty("--line");
   $("ttl").textContent=c.title||DEF.title;document.title=c.title||DEF.title;
 }
@@ -435,13 +438,28 @@ function pform(mid,slot0){
   setTimeout(()=>{const e=$("pS");if(e)e.focus()},0);
 }
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-const payload=()=>({cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,teams:S.teams,set:S.set});
-function setSync(t){const el=$("sync");if(el)el.textContent=t}
-function queuePush(){if(!sb||!user)return;clearTimeout(pushT);setSync("Wijzigingen worden opgeslagen…");pushT=setTimeout(push,900)}
-async function pull(){const {data,error}=await sb.from("planner").select("data,rev").eq("user_id",user.id).maybeSingle();if(error)throw error;return data}
-function loadRemote(r){const d=r.data||{};S.cats=d.cats||S.cats;S.events=d.events||[];S.bdays=d.bdays||[];S.songs=d.songs||[];S.teams=d.teams||[];S.set=d.set||{};S.rev=r.rev;S.dirty=false;persist();apply();renderCats();render();setSync("Gesynchroniseerd ✓")}
+const APP_VER=2,KNOWN=["cats","events","bdays","songs","teams","set","ver"];
+let extra={},blocked=false;
+const payload=()=>Object.assign({},extra,{cats:S.cats,events:S.events,bdays:S.bdays,songs:S.songs,teams:S.teams,set:S.set,ver:APP_VER});
+const syncErr=e=>setSync(navigator.onLine===false?"Offline: wordt later opgeslagen":"Fout bij synchroniseren: "+((e&&e.message)||"onbekend"));
+function setSync(t){const el=$("sync");if(el)el.textContent=t+(t.indexOf("Gesynchroniseerd")===0?" ("+new Date().toTimeString().slice(0,5)+")":"")}
+function queuePush(){if(!sb||!user||blocked)return;clearTimeout(pushT);setSync("Wijzigingen worden opgeslagen…");pushT=setTimeout(push,900)}
+async function pull(){
+  const {data,error}=await sb.from("planner").select("data,rev").eq("user_id",user.id).maybeSingle();if(error)throw error;
+  if(data&&data.data){
+    if((data.data.ver||0)>APP_VER){blocked=true;throw new Error("er is een nieuwere versie van de pagina. Ververs met Ctrl+F5")}
+    extra=Object.fromEntries(Object.entries(data.data).filter(([k])=>KNOWN.indexOf(k)<0));
+  }
+  return data;
+}
+function loadRemote(r){
+  const d=r.data||{};let miss=false;
+  ["cats","events","bdays","songs","teams","set"].forEach(k=>{if(d[k]===undefined)miss=true;else S[k]=d[k]});
+  S.rev=r.rev;S.dirty=miss;persist();apply();renderCats();render();
+  if(miss){setSync("Cloud wordt aangevuld…");queuePush()}else setSync("Gesynchroniseerd ✓");
+}
 async function push(){
-  if(!sb||!user||busy)return;busy=true;clearTimeout(pushT);setSync("Opslaan…");
+  if(!sb||!user||busy||blocked)return;busy=true;clearTimeout(pushT);setSync("Opslaan…");
   try{
     if(S.rev===0){
       const {error}=await sb.from("planner").insert({user_id:user.id,data:payload(),rev:1});
@@ -454,11 +472,11 @@ async function push(){
       S.rev=data[0].rev;
     }
     S.dirty=false;persist();setSync("Gesynchroniseerd ✓");
-  }catch(e){setSync("Offline: wordt later opgeslagen")}
+  }catch(e){syncErr(e)}
   busy=false;
 }
 async function conflict(){
-  let r;try{r=await pull()}catch(e){return setSync("Offline: wordt later opgeslagen")}
+  let r;try{r=await pull()}catch(e){return syncErr(e)}
   if(!r){S.rev=0;return push()}
   openModal('<h3 style="margin:0">Twee versies</h3><p>In de cloud staat een andere versie dan op dit apparaat. Welke wil je houden?</p><div class="btns"><button id="cM">Mijn versie bewaren</button><button class="pri" id="cC">Cloud-versie laden</button></div>');
   $("cM").onclick=()=>{S.rev=r.rev;closeModal();push()};
@@ -472,7 +490,7 @@ async function sync(){
     if(r.rev===S.rev){if(S.dirty)await push();else setSync("Gesynchroniseerd ✓");return}
     if(!S.dirty){loadRemote(r);return}
     conflict();
-  }catch(e){setSync("Offline: wordt later opgeslagen")}
+  }catch(e){syncErr(e)}
 }
 function loginForm(){
   if(!sb)return;
@@ -486,6 +504,7 @@ function loginForm(){
   setTimeout(()=>{const e=$("lE");if(e)e.focus()},0);
 }
 $("acct").onclick=loginForm;
+$("syncNow").onclick=()=>{if(!user){loginForm();return}setSync("Synchroniseren…");sync()};
 if(sb){
   sb.auth.onAuthStateChange((ev,ses)=>{user=ses?ses.user:null;$("acct").textContent=user?"Account":"Inloggen";if(user)setTimeout(sync,0);else setSync("Niet ingelogd: alleen op dit apparaat opgeslagen")});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
@@ -543,7 +562,7 @@ function renderUp(){
   $("up").innerHTML=out.length?out.slice(0,8).map(([k,e])=>'<div class="up" data-d="'+k+'" data-e="'+e.id+'"><span class="dot" style="background:'+cat(e.cat).color+'"></span><span><b>'+k.slice(8)+"-"+k.slice(5,7)+"</b> "+esc(evLabel(e,1))+"</span></div>").join(""):'<span style="color:var(--mute)">Nog niets gepland.</span>';
 }
 function render(){
-  $("vM").classList.toggle("on",view==="M");$("vY").classList.toggle("on",view==="Y");$("vB").classList.toggle("on",view==="B");$("vJ").classList.toggle("on",view==="J");$("vP").classList.toggle("on",view==="P");
+  $("vM").classList.toggle("on",view==="M");$("vY").classList.toggle("on",view==="Y");$("vB").classList.toggle("on",view==="B");$("vJ").classList.toggle("on",view==="J");$("vP").classList.toggle("on",view==="P");{const pk=view==="P",c0=cfg();$("bxCat").style.display=(pk||!c0.sc)?"none":"";$("bxUp").style.display=(pk||!c0.su)?"none":""}
   $("prev").style.visibility=$("next").style.visibility=(view==="M"||view==="J")?"visible":"hidden";
   view==="M"?renderMonth():view==="Y"?renderYear():view==="J"?renderJournal():view==="P"?renderPoke():renderBdays();renderUp();
 }
